@@ -23,16 +23,16 @@ input:
         description: Raw sequencing FASTQ file(s)
   - - telomere_repeat:
         type: string
-        description: Canonical telomeric repeat motif (default: TTAGGC)
+        description: "Canonical telomeric repeat motif (default: TTAGGC)"
   - - kmer_size:
         type: integer
-        description: K-mer bait size (default: 31)
+        description: "K-mer bait size (default: 31)"
   - - min_germ_reads:
         type: integer
-        description: Minimum germline read-through reads (default: 2)
+        description: "Minimum germline read-through reads (default: 3)"
   - - min_telo_reads:
         type: integer
-        description: Minimum telomeric reads supporting somatic branch (default: 5)
+        description: "Minimum telomeric reads supporting somatic branch (default: 5)"
 output:
   - break_windows_fasta:
       - meta:
@@ -40,7 +40,8 @@ output:
           description: Groovy Map containing sample information
       - "*.break_windows_300bp.fasta":
           type: file
-          description: FASTA of 300 bp reconstructed break windows for PDE break sites
+          description: FASTA containing 600 bp total sequence windows ([-300 .. +300] bp flank radius centered at Position 0) for PDE break sites
+          pattern: "*.break_windows_300bp.fasta"
   - junction_catalog:
       - meta:
           type: map
@@ -55,9 +56,23 @@ output:
       - "*.coverage_and_chromosome_census.json":
           type: file
           description: JSON file summarizing coverage and chromosome census
-  - versions:
-      - versions.yml:
+  - baited_reads_fastq:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "*.pass2_baited_reads.fastq.gz":
           type: file
-          description: File containing software versions
+          description: Gzipped FASTQ capsule of reads baited across candidate somatic-germline junctions
+          pattern: "*.pass2_baited_reads.fastq.gz"
+  - versions_python:
+      - "${task.process}":
+          type: string
+          description: Process name
+      - python:
+          type: string
+          description: Tool name
+      - "eval(...)":
+          type: string
+          description: Tool version
 authors:
   - "@pgonzale60"

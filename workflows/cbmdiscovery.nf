@@ -5,6 +5,7 @@
 */
 include { FASTQC                 } from '../modules/nf-core/fastqc/main'
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
+include { SAMTOOLS_BAM2FASTQ     } from '../modules/local/samtools_bam2fastq/main'
 include { FISHTELOMERICANCHORS   } from '../modules/local/fishtelomericanchors/main'
 include { BAITGERMLINEJUNCTIONS  } from '../modules/local/baitgermlinejunctions/main'
 include { MEMECOREGRID           } from '../modules/local/memecoregrid/main'
@@ -35,16 +36,31 @@ workflow CBMDISCOVERY {
     def ch_multiqc_files = channel.empty()
 
     //
+    // STAGE 0: On-the-fly unaligned BAM conversion
+    //
+    ch_reads_branch = ch_samplesheet.branch { _meta, reads ->
+        def r1 = reads instanceof List ? reads[0] : reads
+        bam: r1.name.endsWith('.bam')
+        fastq: true
+    }
+
+    SAMTOOLS_BAM2FASTQ(ch_reads_branch.bam)
+    ch_versions = ch_versions.mix(SAMTOOLS_BAM2FASTQ.out.versions_samtools.first())
+
+    ch_normalized_samplesheet = ch_reads_branch.fastq
+        .mix(SAMTOOLS_BAM2FASTQ.out.fastq)
+
+    //
     // MODULE: Run FastQC
     //
-    FASTQC(ch_samplesheet)
+    FASTQC(ch_normalized_samplesheet)
     ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.map{ _meta, file -> file })
 
     //
     // STAGE 1: Fish telomeric reads and construct candidate somatic anchors
     //
     FISHTELOMERICANCHORS (
-        ch_samplesheet,
+        ch_normalized_samplesheet,
         params.telomere_repeat
     )
 
@@ -52,7 +68,7 @@ workflow CBMDISCOVERY {
     // STAGE 2 & 3: K-mer baiting, germline reconstruction, microhomology & junction census
     //
     ch_bait_input = FISHTELOMERICANCHORS.out.candidate_anchors
-        .join(ch_samplesheet)
+        .join(ch_normalized_samplesheet)
 
     BAITGERMLINEJUNCTIONS (
         ch_bait_input,
@@ -139,16 +155,23 @@ workflow CBMDISCOVERY {
     )
 
     emit:
-    telomeric_reads_fastq = FISHTELOMERICANCHORS.out.telomeric_reads_fastq
-    baited_reads_fastq    = BAITGERMLINEJUNCTIONS.out.baited_reads_fastq
     candidate_anchors     = FISHTELOMERICANCHORS.out.candidate_anchors
+    telomeric_reads_fastq = FISHTELOMERICANCHORS.out.telomeric_reads_fastq
+    anchor_summary_json   = FISHTELOMERICANCHORS.out.summary_json
+    break_windows         = BAITGERMLINEJUNCTIONS.out.break_windows_fasta
     break_windows_fasta   = BAITGERMLINEJUNCTIONS.out.break_windows_fasta
     junction_catalog      = BAITGERMLINEJUNCTIONS.out.junction_catalog
     census_json           = BAITGERMLINEJUNCTIONS.out.census_json
+    baited_reads_fastq    = BAITGERMLINEJUNCTIONS.out.baited_reads_fastq
     best_core_motif       = MEMECOREGRID.out.best_core_motif
     grid_summary_tsv      = MEMECOREGRID.out.grid_summary_tsv
-    best_auxiliary_motif  = BIPARTITEPROFILER.out.best_auxiliary_motif
+    motif_metrics_json    = MEMECOREGRID.out.motif_metrics_json
+    best_background       = MEMECOREGRID.out.best_background
+    bipartite_spacing     = BIPARTITEPROFILER.out.bipartite_spacing_tsv
     bipartite_spacing_tsv = BIPARTITEPROFILER.out.bipartite_spacing_tsv
+    best_auxiliary_motif  = BIPARTITEPROFILER.out.best_auxiliary_motif
+    masked_fasta          = BIPARTITEPROFILER.out.masked_fasta
+    discovery_report      = BIPARTITEPROFILER.out.discovery_report_md
     discovery_report_md   = BIPARTITEPROFILER.out.discovery_report_md
     multiqc_report        = MULTIQC.out.report.map { _meta, report -> [report] }.toList()
     versions              = ch_collated_versions

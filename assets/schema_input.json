@@ -1,7 +1,7 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://raw.githubusercontent.com/nf-core/cbmdiscovery/master/assets/schema_input.json",
-    "title": "nf-core/cbmdiscovery pipeline - params.input schema",
+    "$id": "https://raw.githubusercontent.com/pgonzale60/cbmdiscovery/master/assets/schema_input.json",
+    "title": "cbmdiscovery pipeline - params.input schema",
     "description": "Schema for the file provided with params.input",
     "type": "array",
     "items": {
@@ -23,8 +23,8 @@
                 "type": "string",
                 "format": "file-path",
                 "exists": true,
-                "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.f(ast)?q(\\.gz)?$",
-                "errorMessage": "FastQ file for reads 1 must be provided, cannot contain spaces and must have extension '.fq', '.fastq', '.fq.gz' or '.fastq.gz'"
+                "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.(f(ast)?q(\\.gz)?|bam)$",
+                "errorMessage": "Reads 1 file must be provided, cannot contain spaces and must have extension '.fq', '.fastq', '.fq.gz', '.fastq.gz', or '.bam'"
             },
             "reads_2": {
                 "type": "string",
@@ -32,6 +32,24 @@
                 "exists": true,
                 "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.f(ast)?q(\\.gz)?$",
                 "errorMessage": "FastQ file for reads 2 cannot contain spaces and must have extension '.fq', '.fastq', '.fq.gz' or '.fastq.gz'. Mandatory for paired-end / illumina samples."
+            },
+            "species": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "Species identifier cannot contain spaces",
+                "meta": ["species"]
+            },
+            "tolid": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "ToLID identifier cannot contain spaces",
+                "meta": ["tolid"]
+            },
+            "specimen_id": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "Specimen or strain identifier cannot contain spaces",
+                "meta": ["specimen_id"]
             }
         },
         "required": ["sample", "platform", "reads_1"]

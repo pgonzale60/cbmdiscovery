@@ -1,6 +1,6 @@
 process BIPARTITEPROFILER {
     tag "$meta.id"
-    label 'process_high'
+    label 'process_low'
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
@@ -26,7 +26,7 @@ process BIPARTITEPROFILER {
     def prefix = task.ext.prefix ?: "${meta.id}"
 
     """
-    # Tool: cbm_bipartite_profiler.py | Script-SHA: 4270a874882d0eaf
+    # Tool: cbm_bipartite_profiler.py | Script-SHA: bf3a5f727497bb82
     cbm_bipartite_profiler.py \\
         --break-windows "${break_windows_fasta}" \\
         --core-meme "${best_core_motif}" \\
@@ -46,7 +46,7 @@ process BIPARTITEPROFILER {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch "${prefix}.best_auxiliary_motif.meme"
-    touch "${prefix}.bipartite_spacing_summary.tsv"
+    echo -e "sequence_name\\tcore_start\\tcore_stop\\tcore_strand\\tcore_offset_to_pos0\\thas_partner\\tpartner_type\\tpartner_domain\\tpartner_start\\tpartner_stop\\tpartner_strand\\tpartner_offset_to_pos0\\tspacer_bp\\tspacer_type\\trelative_strand" > "${prefix}.bipartite_spacing_summary.tsv"
     echo "# CBM Discovery Report: ${prefix}" > "${prefix}.cbm_discovery_report.md"
     touch "${prefix}.core_masked.fasta"
     """

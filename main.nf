@@ -1,11 +1,9 @@
 #!/usr/bin/env nextflow
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    nf-core/cbmdiscovery
+    cbmdiscovery
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    Github : https://github.com/nf-core/cbmdiscovery
-    Website: https://nf-co.re/cbmdiscovery
-    Slack  : https://nfcore.slack.com/channels/cbmdiscovery
+    Github : https://github.com/pgonzale60/cbmdiscovery
 ----------------------------------------------------------------------------------------
 */
 
@@ -49,7 +47,23 @@ workflow NFCORE_CBMDISCOVERY {
     )
 
     emit:
-    multiqc_report = CBMDISCOVERY.out.multiqc_report // channel: /path/to/multiqc_report.html
+    candidate_anchors     = CBMDISCOVERY.out.candidate_anchors
+    telomeric_reads_fastq = CBMDISCOVERY.out.telomeric_reads_fastq
+    anchor_summary_json   = CBMDISCOVERY.out.anchor_summary_json
+    break_windows         = CBMDISCOVERY.out.break_windows
+    junction_catalog      = CBMDISCOVERY.out.junction_catalog
+    census_json           = CBMDISCOVERY.out.census_json
+    baited_reads_fastq    = CBMDISCOVERY.out.baited_reads_fastq
+    best_core_motif       = CBMDISCOVERY.out.best_core_motif
+    grid_summary_tsv      = CBMDISCOVERY.out.grid_summary_tsv
+    motif_metrics_json    = CBMDISCOVERY.out.motif_metrics_json
+    best_background       = CBMDISCOVERY.out.best_background
+    bipartite_spacing     = CBMDISCOVERY.out.bipartite_spacing
+    best_auxiliary_motif  = CBMDISCOVERY.out.best_auxiliary_motif
+    masked_fasta          = CBMDISCOVERY.out.masked_fasta
+    discovery_report      = CBMDISCOVERY.out.discovery_report
+    multiqc_report        = CBMDISCOVERY.out.multiqc_report // channel: /path/to/multiqc_report.html
+    versions              = CBMDISCOVERY.out.versions
 }
 
 /*
@@ -59,6 +73,8 @@ workflow NFCORE_CBMDISCOVERY {
 */
 
 workflow {
+
+    main:
 
     // 0. CLI Help handling
     if (params.help) {
@@ -94,7 +110,7 @@ workflow {
             if (lines.size() < 2) {
                 validation_errors.add("Provided --input samplesheet has no sample rows: ${params.input}")
             } else {
-                def header = lines[0].tokenize(',').collect { col -> col.trim() }
+                def header = lines[0].split(',', -1).collect { col -> col.trim() }
                 def sample_idx   = header.indexOf('sample')
                 def platform_idx = header.indexOf('platform')
                 def reads1_idx   = header.indexOf('reads_1')
@@ -108,7 +124,7 @@ workflow {
                         def trimmed = line.trim()
                         if (!trimmed || trimmed.startsWith('#')) return
 
-                        def cols = line.tokenize(',').collect { col -> col.trim() }
+                        def cols = line.split(',', -1).collect { col -> col.trim() }
                         def sample_id = cols[sample_idx] ?: "row_${row_num}"
                         def platform  = cols[platform_idx]?.toLowerCase()
 
@@ -202,6 +218,117 @@ workflow {
         params.monochrome_logs,
         NFCORE_CBMDISCOVERY.out.multiqc_report
     )
+
+    publish:
+    candidate_anchors     = NFCORE_CBMDISCOVERY.out.candidate_anchors
+    telomeric_reads_fastq = NFCORE_CBMDISCOVERY.out.telomeric_reads_fastq
+    anchor_summary_json   = NFCORE_CBMDISCOVERY.out.anchor_summary_json
+    break_windows         = NFCORE_CBMDISCOVERY.out.break_windows
+    junction_catalog      = NFCORE_CBMDISCOVERY.out.junction_catalog
+    census_json           = NFCORE_CBMDISCOVERY.out.census_json
+    baited_reads_fastq    = NFCORE_CBMDISCOVERY.out.baited_reads_fastq
+    best_core_motif       = NFCORE_CBMDISCOVERY.out.best_core_motif
+    grid_summary_tsv      = NFCORE_CBMDISCOVERY.out.grid_summary_tsv
+    motif_metrics_json    = NFCORE_CBMDISCOVERY.out.motif_metrics_json
+    best_background       = NFCORE_CBMDISCOVERY.out.best_background
+    bipartite_spacing     = NFCORE_CBMDISCOVERY.out.bipartite_spacing
+    best_auxiliary_motif  = NFCORE_CBMDISCOVERY.out.best_auxiliary_motif
+    masked_fasta          = NFCORE_CBMDISCOVERY.out.masked_fasta
+    discovery_report      = NFCORE_CBMDISCOVERY.out.discovery_report
+    multiqc_report        = NFCORE_CBMDISCOVERY.out.multiqc_report
+    versions              = NFCORE_CBMDISCOVERY.out.versions
+}
+
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    WORKFLOW OUTPUT PUBLISHING (NEXTFLOW 26+)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
+def cbm_publish_path(meta, default_dir) {
+    if (!params.per_species_outdir) {
+        return default_dir
+    }
+    def specimen = meta.tolid ?: (meta.specimen_id ?: meta.id)
+    if (meta.species && specimen && meta.species != specimen) {
+        return "${meta.species}/${specimen}/analysis/cbmdiscovery"
+    } else if (meta.species) {
+        return "${meta.species}/analysis/cbmdiscovery"
+    } else {
+        return "${meta.id}/analysis/cbmdiscovery"
+    }
+}
+
+output {
+    candidate_anchors {
+        path { meta, _file -> cbm_publish_path(meta, "somatic_anchors") }
+        mode params.publish_dir_mode
+    }
+    anchor_summary_json {
+        path { meta, _file -> cbm_publish_path(meta, "01_anchor_fishing") }
+        mode params.publish_dir_mode
+    }
+    telomeric_reads_fastq {
+        path { meta, _file -> cbm_publish_path(meta, "read_capsules") }
+        mode params.publish_dir_mode
+    }
+    baited_reads_fastq {
+        path { meta, _file -> cbm_publish_path(meta, "read_capsules") }
+        mode params.publish_dir_mode
+    }
+    break_windows {
+        path { meta, _file -> cbm_publish_path(meta, "germline_junctions") }
+        mode params.publish_dir_mode
+    }
+    junction_catalog {
+        path { meta, _file -> cbm_publish_path(meta, "germline_junctions") }
+        mode params.publish_dir_mode
+    }
+    census_json {
+        path { meta, _file -> cbm_publish_path(meta, "germline_junctions") }
+        mode params.publish_dir_mode
+    }
+    best_core_motif {
+        path { meta, _file -> cbm_publish_path(meta, "core_motif") }
+        mode params.publish_dir_mode
+    }
+    grid_summary_tsv {
+        path { meta, _file -> cbm_publish_path(meta, "03_core_motif_grid") }
+        mode params.publish_dir_mode
+    }
+    motif_metrics_json {
+        path { meta, _file -> cbm_publish_path(meta, "03_core_motif_grid") }
+        mode params.publish_dir_mode
+    }
+    best_background {
+        path { meta, _file -> cbm_publish_path(meta, "03_core_motif_grid") }
+        mode params.publish_dir_mode
+    }
+    bipartite_spacing {
+        path { meta, _file -> cbm_publish_path(meta, "bipartite_profiler") }
+        mode params.publish_dir_mode
+    }
+    best_auxiliary_motif {
+        path { meta, _file -> cbm_publish_path(meta, "04_bipartite_profiling") }
+        mode params.publish_dir_mode
+    }
+    masked_fasta {
+        path { meta, _file -> cbm_publish_path(meta, "04_bipartite_profiling") }
+        mode params.publish_dir_mode
+    }
+    discovery_report {
+        path { meta, _file -> cbm_publish_path(meta, "bipartite_profiler") }
+        mode params.publish_dir_mode
+    }
+    // Cohort-level outputs:
+    multiqc_report {
+        path { "pipeline_info" }
+        mode params.publish_dir_mode
+    }
+    versions {
+        path { "pipeline_info" }
+        mode params.publish_dir_mode
+    }
 }
 
 /*

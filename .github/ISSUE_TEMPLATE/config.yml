@@ -1,7 +1,4 @@
 contact_links:
-  - name: Join nf-core
-    url: https://nf-co.re/join
-    about: Please join the nf-core community here
-  - name: "Slack #cbmdiscovery channel"
-    url: https://nfcore.slack.com/channels/cbmdiscovery
-    about: Discussion about the nf-core/cbmdiscovery pipeline
+  - name: cbmdiscovery documentation
+    url: https://github.com/pgonzale60/cbmdiscovery/blob/main/docs/usage.md
+    about: Usage and output documentation for the cbmdiscovery pipeline
