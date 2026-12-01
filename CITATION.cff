@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+title: "nf-core/cbmdiscovery: reference-free discovery of programmed DNA elimination break sites and chromosome breakage motifs"
+version: 1.0.0
+date-released: "2026-12-01"
+license: MIT
+repository-code: "https://github.com/pgonzale60/nf-core-cbmdiscovery"
+authors:
+  - family-names: "González de la Rosa"
+    given-names: "Pablo Manuel"
+    orcid: "https://orcid.org/0000-0002-2009-1531"
+keywords:
+  - programmed DNA elimination
+  - chromosome breakage motif
+  - telomere healing
+  - nematodes
+  - Nextflow

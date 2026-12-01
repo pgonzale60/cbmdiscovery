@@ -21,45 +21,36 @@
 
 ## Introduction
 
-**nf-core/cbmdiscovery** is a bioinformatics pipeline that ...
+**nf-core/cbmdiscovery** finds programmed DNA elimination (PDE) break sites and the chromosome breakage motif (CBM) around them from whole-genome sequencing reads, without a reference genome. It takes Illumina or PacBio HiFi reads from somatic tissue. It recovers junctions where a new telomere was added to non-telomeric sequence, reconstructs the unbroken germline sequence from reads that span the junction, and searches the break windows for a shared motif.
 
-<!-- TODO nf-core:
-   Complete this sentence with a 2-3 sentence summary of what types of data the pipeline ingests, a brief overview of the
-   major pipeline sections and the types of output it produces. You're giving an overview to someone new
-   to nf-core here, in 15-20 seconds. For an example, see https://github.com/nf-core/rnaseq/blob/master/README.md#introduction
--->
-
-<!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core
-     workflows use the "tube map" design for that. See https://nf-co.re/docs/community/brand/workflow-schematics#examples for examples.   -->
-<!-- TODO nf-core: Fill in short bullet-pointed list of the default steps in the pipeline -->1. Read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))2. Present QC for raw reads ([`MultiQC`](http://multiqc.info/))
+1. Convert BAM input to FASTQ ([`samtools`](https://www.htslib.org/)).
+2. Read QC ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)).
+3. Fish reads carrying telomeric repeat and build candidate somatic anchors at the telomere junction (`FISHTELOMERICANCHORS`).
+4. Bait germline read-through reads with k-mers from each anchor, reconstruct the germline junction, and classify each locus (`PDE_BREAK_SITE`, `LOW_COHERENCE_JUNCTION`, native telomere, satellite array and others) (`BAITGERMLINEJUNCTIONS`).
+5. Grid search for the core motif in 600 bp break windows ([`MEME`](https://meme-suite.org/)) (`MEMECOREGRID`).
+6. Mask the core motif, search for an auxiliary motif and profile the spacing between the two (`BIPARTITEPROFILER`).
+7. Summarise QC and run metrics ([`MultiQC`](http://multiqc.info/)).
 
 ## Usage
 
 > [!NOTE]
 > If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.
 
-<!-- TODO nf-core: Describe the minimum required steps to execute the pipeline, e.g. how to prepare samplesheets.
-     Explain what rows and columns represent. For instance (please edit as appropriate):
-
-First, prepare a samplesheet with your input data that looks as follows:
+First, prepare a samplesheet with one row per sample:
 
 `samplesheet.csv`:
 
 ```csv
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
+sample,species,tolid,platform,reads_1,reads_2
+CEW1,Oscheius_tipulae,nxOscTipu1,illumina,CEW1_1.fastq.gz,CEW1_2.fastq.gz
 ```
 
-Each row represents a fastq file (single-end) or a pair of fastq files (paired end).
-
--->
+`sample`, `platform` (`illumina` or `hifi`) and `reads_1` are required. `reads_1` can be FASTQ or BAM; `reads_2` is for paired-end FASTQ. `species`, `tolid` and `specimen_id` are optional labels.
 
 Now, you can run the pipeline using:
 
-<!-- TODO nf-core: update the following command to include all required parameters for a minimal example -->
-
 ```bash
-nextflow run nf-core/cbmdiscovery \
+nextflow run pgonzale60/nf-core-cbmdiscovery -r v1.0.0 \
    -profile <docker/singularity/.../institute> \
    --input samplesheet.csv \
    --outdir <OUTDIR>
@@ -68,34 +59,31 @@ nextflow run nf-core/cbmdiscovery \
 > [!WARNING]
 > Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).
 
-For more details and further functionality, please refer to the [usage documentation](https://nf-co.re/cbmdiscovery/usage) and the [parameter documentation](https://nf-co.re/cbmdiscovery/parameters).
+Key options are the telomere repeat (`--telomere_repeat`, default `TTAGGC`) and the read-support thresholds (`--min_telo_reads`, `--min_germ_reads`). For more details, please refer to the [usage documentation](docs/usage.md) and [`nextflow_schema.json`](nextflow_schema.json).
 
 ## Pipeline output
 
-To see the results of an example test run with a full size dataset refer to the [results](https://nf-co.re/cbmdiscovery/results) tab on the nf-core website pipeline page.
-For more details about the output files and reports, please refer to the
-[output documentation](https://nf-co.re/cbmdiscovery/output).
+Each sample gets a junction catalogue (`*.junction_catalog.tsv`), 600 bp break windows, the core and auxiliary motifs, and a Markdown discovery report. See the [output documentation](docs/output.md) for every file and column.
+
+## Known limitations
+
+These were measured on _Oscheius tipulae_ CEW1 (Illumina, 245×) against the 25 break sites mapped by END-seq.
+
+- **Repeated break sites are merged.** Identical break windows at several chromosome ends collapse into one locus (`collapsed_copies`). Placing such a call on a reference gives one sequence family, not one site.
+- **Some calls are not break sites.** Of 27 `PDE_BREAK_SITE` and `LOW_COHERENCE_JUNCTION` calls, 15 fell on END-seq sites, 1 had weak END-seq signal and 11 had none. Most of the 11 lie in repeats shared between chromosome ends. Their telomeric read support (15–56 reads) overlaps that of true sites in repeated families, so no `c_telo`, `c_germ` or `coherence` cutoff removes them without losing real sites. Treat calls as candidates and confirm them with independent evidence (END-seq, the motif, long reads).
+- **A missing call is not a missing site.** CEW1 recovered 21 of the 25 sites. Do not infer that a site is absent, or estimate how often it is used, from cbmdiscovery output alone.
 
 ## Credits
 
 nf-core/cbmdiscovery was originally written by Pablo M. Gonzalez de la Rosa.
 
-We thank the following people for their extensive assistance in the development of this pipeline:
-
-<!-- TODO nf-core: If applicable, make list of people who have also contributed -->
-
 ## Contributions and Support
 
-If you would like to contribute to this pipeline, please see the [contributing guidelines](docs/CONTRIBUTING.md).
-
-For further information or help, don't hesitate to get in touch on the [Slack `#cbmdiscovery` channel](https://nfcore.slack.com/channels/cbmdiscovery) (you can join with [this invite](https://nf-co.re/join/slack)).
+If you would like to contribute to this pipeline, please see the [contributing guidelines](docs/CONTRIBUTING.md). Questions and bug reports go to [GitHub issues](https://github.com/pgonzale60/nf-core-cbmdiscovery/issues).
 
 ## Citations
 
-<!-- TODO nf-core: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file. -->
-<!-- If you use nf-core/cbmdiscovery for your analysis, please cite it using the following doi: [10.5281/zenodo.XXXXXX](https://doi.org/10.5281/zenodo.XXXXXX) -->
-
-<!-- TODO nf-core: Add bibliography of tools and data used in your pipeline -->
+If you use nf-core/cbmdiscovery for your analysis, please cite it using the metadata in [`CITATION.cff`](CITATION.cff).
 
 An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
 
