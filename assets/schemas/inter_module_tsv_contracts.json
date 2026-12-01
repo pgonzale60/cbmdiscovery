@@ -1,6 +1,6 @@
 {
     "schema_version": "1.0.0",
-    "description": "Authoritative inter-module TSV contracts across nf-core/cbmdiscovery pipeline.",
+    "description": "Authoritative inter-module TSV contracts across cbmdiscovery pipeline.",
     "contracts": {
         "junction_catalog.tsv": {
             "file_pattern": "*.junction_catalog.tsv",

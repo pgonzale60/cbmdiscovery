@@ -1,11 +1,9 @@
 #!/usr/bin/env nextflow
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    nf-core/cbmdiscovery
+    cbmdiscovery
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    Github : https://github.com/nf-core/cbmdiscovery
-    Website: https://nf-co.re/cbmdiscovery
-    Slack  : https://nfcore.slack.com/channels/cbmdiscovery
+    Github : https://github.com/pgonzale60/cbmdiscovery
 ----------------------------------------------------------------------------------------
 */
 

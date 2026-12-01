@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Authoritative data contracts and schema validation for nf-core/cbmdiscovery.
+"""Authoritative data contracts and schema validation for cbmdiscovery.
 
 Validates:
   1. `assets/schemas/inter_module_tsv_contracts.json` and `assets/schemas/cbm_census.schema.json`

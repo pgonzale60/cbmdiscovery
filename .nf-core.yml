@@ -3,9 +3,6 @@ lint:
     - .github/workflows/branch.yml
     - .github/workflows/linting.yml
     - .github/workflows/pr-comment.yml
-    - assets/nf-core-cbmdiscovery_logo_light.png
-    - docs/images/nf-core-cbmdiscovery_logo_light.png
-    - docs/images/nf-core-cbmdiscovery_logo_dark.png
 nf_core_version: 4.2.1
 repository_type: pipeline
 template:
@@ -13,8 +10,8 @@ template:
   description: Reference-free discovery and characterization of Programmed DNA Elimination
     Chromosome Breakage Motifs from raw sequencing reads
   force: true
-  is_nfcore: true
+  is_nfcore: false
   name: cbmdiscovery
-  org: nf-core
+  org: pgonzale60
   outdir: /Users/pgonzale60/Documents/research/sanger_curation/nf-core-cbmdiscovery
   version: 1.0.0

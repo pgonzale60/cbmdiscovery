@@ -1,6 +1,6 @@
 {
-    "name": "nf-core/cbmdiscovery",
-    "homePage": "https://github.com/nf-core/cbmdiscovery",
+    "name": "pgonzale60/cbmdiscovery",
+    "homePage": "https://github.com/pgonzale60/cbmdiscovery",
     "repos": {
         "https://github.com/nf-core/modules.git": {
             "modules": {
