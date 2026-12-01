@@ -16,6 +16,7 @@ lint:
     - assets/sendmail_template.txt
     - docs/README.md
   multiqc_config: false
+  included_configs: false
 nf_core_version: 4.2.1
 repository_type: pipeline
 template:
