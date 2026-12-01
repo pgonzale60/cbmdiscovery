@@ -1,8 +1,8 @@
-# nf-core/cbmdiscovery: Output
+# cbmdiscovery: Output
 
 ## Introduction
 
-This document describes the output produced by the `nf-core/cbmdiscovery` pipeline. The pipeline performs reference-free discovery, deconvolution, and structural characterization of Programmed DNA Elimination (PDE) Chromosome Breakage Motifs (CBM) from raw whole-genome sequencing reads (PacBio HiFi or Illumina short reads).
+This document describes the output produced by the `cbmdiscovery` pipeline. The pipeline performs reference-free discovery, deconvolution, and structural characterization of Programmed DNA Elimination (PDE) Chromosome Breakage Motifs (CBM) from raw whole-genome sequencing reads (PacBio HiFi or Illumina short reads).
 
 By default or when hierarchical publishing is active (`--per_species_outdir`), outputs are organized per specimen within species-level hierarchies. Cohort-level QC reports and execution metadata are published at the top-level directory.
 
@@ -49,7 +49,7 @@ The directory layout and output files described below will be created in your re
 
 ## 300 bp Flank Radius Convention (`[-300 .. +300]` = 600 bp Total Window)
 
-A central architectural convention in `nf-core/cbmdiscovery` is the definition of sequence windows around programmed chromosome breakage junctions:
+A central architectural convention in `cbmdiscovery` is the definition of sequence windows around programmed chromosome breakage junctions:
 
 ```text
        Retained Somatic Flank                     Eliminated Germline Flank

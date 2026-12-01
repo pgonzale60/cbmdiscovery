@@ -1,7 +1,7 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://raw.githubusercontent.com/nf-core/cbmdiscovery/master/nextflow_schema.json",
-    "title": "nf-core/cbmdiscovery pipeline parameters",
+    "$id": "https://raw.githubusercontent.com/pgonzale60/cbmdiscovery/master/nextflow_schema.json",
+    "title": "cbmdiscovery pipeline parameters",
     "description": "Reference-free discovery and characterization of Programmed DNA Elimination Chromosome Breakage Motifs from raw sequencing reads",
     "type": "object",
     "$defs": {

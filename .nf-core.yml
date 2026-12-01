@@ -1,11 +1,21 @@
 lint:
+  files_exist:
+    - assets/nf-core-cbmdiscovery_logo_light.png
+    - docs/images/nf-core-cbmdiscovery_logo_light.png
+    - docs/images/nf-core-cbmdiscovery_logo_dark.png
   files_unchanged:
     - .github/workflows/branch.yml
     - .github/workflows/linting.yml
     - .github/workflows/pr-comment.yml
-    - assets/nf-core-cbmdiscovery_logo_light.png
-    - docs/images/nf-core-cbmdiscovery_logo_light.png
-    - docs/images/nf-core-cbmdiscovery_logo_dark.png
+    - .github/ISSUE_TEMPLATE/bug_report.yml
+    - .github/ISSUE_TEMPLATE/config.yml
+    - .github/ISSUE_TEMPLATE/feature_request.yml
+    - .github/PULL_REQUEST_TEMPLATE.md
+    - assets/email_template.html
+    - assets/email_template.txt
+    - assets/sendmail_template.txt
+    - docs/README.md
+  multiqc_config: false
 nf_core_version: 4.2.1
 repository_type: pipeline
 template:
@@ -13,8 +23,8 @@ template:
   description: Reference-free discovery and characterization of Programmed DNA Elimination
     Chromosome Breakage Motifs from raw sequencing reads
   force: true
-  is_nfcore: true
+  is_nfcore: false
   name: cbmdiscovery
-  org: nf-core
+  org: pgonzale60
   outdir: /Users/pgonzale60/Documents/research/sanger_curation/nf-core-cbmdiscovery
   version: 1.0.0
