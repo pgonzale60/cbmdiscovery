@@ -6,6 +6,7 @@
 [![run with conda](http://img.shields.io/badge/run%20with-conda-3EB049?labelColor=000000&logo=anaconda)](https://docs.conda.io/en/latest/)
 [![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)
 [![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24704958.svg)](https://doi.org/10.5281/zenodo.24704958)
 
 ## Introduction
 
@@ -71,7 +72,7 @@ If you would like to contribute to this pipeline, please see the [contributing g
 
 ## Citations
 
-If you use cbmdiscovery for your analysis, please cite it using the metadata in [`CITATION.cff`](CITATION.cff).
+If you use cbmdiscovery for your analysis, please cite the release you ran. v1.0.0: [10.5281/zenodo.24704959](https://doi.org/10.5281/zenodo.24704959). All versions: [10.5281/zenodo.24704958](https://doi.org/10.5281/zenodo.24704958). Citation metadata is in [`CITATION.cff`](CITATION.cff).
 
 This pipeline uses code and infrastructure developed and maintained by the [nf-core](https://nf-co.re) initiative, and reused here under the [MIT license](https://github.com/nf-core/tools/blob/master/LICENSE).
 

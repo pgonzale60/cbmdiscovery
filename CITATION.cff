@@ -4,6 +4,7 @@ type: software
 title: "cbmdiscovery: reference-free discovery of programmed DNA elimination break sites and chromosome breakage motifs"
 version: 1.0.0
 date-released: "2026-12-01"
+doi: "10.5281/zenodo.24704958"
 license: MIT
 repository-code: "https://github.com/pgonzale60/cbmdiscovery"
 authors:
