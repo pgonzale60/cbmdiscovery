@@ -1,0 +1,3 @@
+sample,platform,reads_1,reads_2
+synthetic_hifi,hifi,hifi.fastq.gz,
+synthetic_illumina,illumina,illumina_R1.fastq.gz,illumina_R2.fastq.gz

@@ -68,6 +68,51 @@ workflow NFCORE_CBMDISCOVERY {
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    FUNCTIONS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
+//
+// Let relative read paths be given relative to the samplesheet as well as to the launch directory.
+// Returns the samplesheet unchanged, or a copy in the work directory with those paths made absolute.
+//
+def resolveSamplesheetPaths(input) {
+    def samplesheet = file(input)
+    if (!samplesheet.exists() || samplesheet.isEmpty()) {
+        return samplesheet
+    }
+    def lines = samplesheet.readLines()
+    def header = lines[0].split(',', -1).collect { col -> col.trim() }
+    def reads_idx = ['reads_1', 'reads_2'].collect { name -> header.indexOf(name) }.findAll { idx -> idx >= 0 }
+
+    def resolved = lines.withIndex().collect { line, line_idx ->
+        if (line_idx == 0 || !line.trim()) {
+            return line
+        }
+        def cols = line.split(',', -1) as List
+        reads_idx.findAll { idx -> idx < cols.size() && cols[idx].trim() }.each { idx ->
+            def value = cols[idx].trim()
+            if (!value.startsWith('/') && !value.contains('://') && !file(value).exists()) {
+                def sibling = samplesheet.toAbsolutePath().parent.resolve(value)
+                if (sibling.exists()) {
+                    cols[idx] = sibling.toUriString()
+                }
+            }
+        }
+        return cols.join(',')
+    }
+    if (resolved == lines) {
+        return samplesheet
+    }
+
+    def copy = workflow.workDir.resolve("samplesheet/${workflow.sessionId}/${samplesheet.name}")
+    copy.parent.mkdirs()
+    copy.text = resolved.join('\n') + '\n'
+    return copy
+}
+
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     RUN MAIN WORKFLOW
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
@@ -89,8 +134,9 @@ workflow {
     log.info paramsSummaryLog(workflow)
 
     // 2. Samplesheet schema validation via nf-schema Draft 2020-12
-    if (params.input) {
-        samplesheetToList(params.input, "${projectDir}/assets/schema_input.json")
+    def samplesheet = params.input ? resolveSamplesheetPaths(params.input) : null
+    if (samplesheet) {
+        samplesheetToList(samplesheet, "${projectDir}/assets/schema_input.json")
     }
 
     // =========================================================================
@@ -102,7 +148,7 @@ workflow {
     if (!params.input) {
         validation_errors.add("Mandatory parameter --input <path/to/samplesheet.csv> is missing.")
     } else {
-        def ss_file = file(params.input)
+        def ss_file = samplesheet
         if (!ss_file.exists() || ss_file.isEmpty()) {
             validation_errors.add("Provided --input samplesheet does not exist or is empty: ${params.input}")
         } else {
@@ -187,7 +233,7 @@ workflow {
     // Construct sample channel from validated input samplesheet
     //
     ch_samplesheet = channel
-        .fromList(samplesheetToList(params.input, "${projectDir}/assets/schema_input.json"))
+        .fromList(samplesheetToList(samplesheet, "${projectDir}/assets/schema_input.json"))
         .map { meta, reads_1, reads_2 ->
             if (!reads_2) {
                 return [ meta.id, meta + [ single_end: true ], [ reads_1 ] ]
